@@ -2,10 +2,14 @@ name: Build Nexora Launcher
 on:
   workflow_dispatch:
   push:
+    branches: [main, master]
+    tags: ['v*']
     paths:
-      - 'Nexora_Launcher_Update_v3_5.zip'
+      - 'NexoraLauncher_Update_3_5_1.zip'
       - 'MinecraftLauncher/**'
       - '.github/workflows/build.yml'
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: windows-latest
@@ -14,12 +18,11 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - name: Extract project archive if needed
+      - name: Extract project
         shell: pwsh
         run: |
           if (!(Test-Path 'MinecraftLauncher/main.py')) {
-            if (!(Test-Path 'Nexora_Launcher_Update_v3_5.zip')) { throw 'Upload Nexora_Launcher_Update_v3_5.zip first' }
-            Expand-Archive -Path 'Nexora_Launcher_Update_v3_5.zip' -DestinationPath . -Force
+            Expand-Archive -Path 'NexoraLauncher_Update_3_5_1.zip' -DestinationPath . -Force
           }
       - name: Install dependencies
         working-directory: MinecraftLauncher
@@ -33,3 +36,9 @@ jobs:
         with:
           name: NexoraLauncher-Windows
           path: MinecraftLauncher/dist/NexoraLauncher.exe
+      - name: Publish release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: pwsh
+        run: gh release create "$env:GITHUB_REF_NAME" "MinecraftLauncher/dist/NexoraLauncher.exe" --title "Nexora Launcher $env:GITHUB_REF_NAME" --generate-notes

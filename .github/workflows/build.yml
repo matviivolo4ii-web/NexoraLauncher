@@ -1,0 +1,35 @@
+name: Build Nexora Launcher
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'Nexora_Launcher_Update_v3_5.zip'
+      - 'MinecraftLauncher/**'
+      - '.github/workflows/build.yml'
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Extract project archive if needed
+        shell: pwsh
+        run: |
+          if (!(Test-Path 'MinecraftLauncher/main.py')) {
+            if (!(Test-Path 'Nexora_Launcher_Update_v3_5.zip')) { throw 'Upload Nexora_Launcher_Update_v3_5.zip first' }
+            Expand-Archive -Path 'Nexora_Launcher_Update_v3_5.zip' -DestinationPath . -Force
+          }
+      - name: Install dependencies
+        working-directory: MinecraftLauncher
+        run: |
+          python -m pip install -r requirements.txt
+          python -m pip install pyinstaller
+      - name: Build exe
+        working-directory: MinecraftLauncher
+        run: python -m PyInstaller --onefile --noconsole --clean --noconfirm --name NexoraLauncher --icon assets/nexora.ico --add-data "assets;assets" --hidden-import PIL._tkinter_finder --collect-all minecraft_launcher_lib main.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: NexoraLauncher-Windows
+          path: MinecraftLauncher/dist/NexoraLauncher.exe

@@ -5,7 +5,7 @@ on:
     branches: [main, master]
     tags: ['v*']
     paths:
-      - 'Nexora_Launcher_v3_7_Skins_Update.zip'
+      - 'Nexora_Launcher_v3_8_Update.zip'
       - 'MinecraftLauncher/**'
       - '.github/workflows/build.yml'
 permissions:
@@ -22,7 +22,7 @@ jobs:
         shell: pwsh
         run: |
           if (!(Test-Path 'MinecraftLauncher/main.py')) {
-            Expand-Archive -Path 'Nexora_Launcher_v3_7_Skins_Update.zip' -DestinationPath . -Force
+            Expand-Archive -Path 'Nexora_Launcher_v3_8_Update.zip' -DestinationPath . -Force
           }
       - name: Install dependencies
         working-directory: MinecraftLauncher

@@ -5,7 +5,7 @@ on:
     branches: [main, master]
     tags: ['v*']
     paths:
-      - 'Nexora_Launcher_v3_8_Update.zip'
+      - 'Nexora_Launcher_v3_8_Update_FIXED.zip'
       - 'MinecraftLauncher/**'
       - '.github/workflows/build.yml'
 permissions:
@@ -22,11 +22,19 @@ jobs:
         shell: pwsh
         run: |
           if (!(Test-Path 'MinecraftLauncher/main.py')) {
-            Expand-Archive -Path 'Nexora_Launcher_v3_8_Update.zip' -DestinationPath . -Force
+            $archive = 'Nexora_Launcher_v3_8_Update_FIXED.zip'
+            if (!(Test-Path $archive)) {
+              throw "Archive not found: $archive. Check that the ZIP is committed to the repository root."
+            }
+            Expand-Archive -LiteralPath $archive -DestinationPath . -Force
+          }
+          if (!(Test-Path 'MinecraftLauncher/main.py')) {
+            throw "MinecraftLauncher/main.py was not found after extracting the archive. Check the ZIP folder structure."
           }
       - name: Install dependencies
         working-directory: MinecraftLauncher
         run: |
+          python -m pip install --upgrade pip
           python -m pip install -r requirements.txt
           python -m pip install pyinstaller
       - name: Build exe

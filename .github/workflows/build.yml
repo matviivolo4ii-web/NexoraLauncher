@@ -5,7 +5,7 @@ on:
     branches: [main, master]
     tags: ['v*']
     paths:
-      - 'Nexora_Launcher_v3_8_Update_FIXED.zip'
+      - 'Nexora_Launcher_3.10_source.zip'
       - 'MinecraftLauncher/**'
       - '.github/workflows/build.yml'
 permissions:
@@ -22,7 +22,7 @@ jobs:
         shell: pwsh
         run: |
           if (!(Test-Path 'MinecraftLauncher/main.py')) {
-            $archive = 'Nexora_Launcher_v3_8_Update_FIXED.zip'
+            $archive = 'Nexora_Launcher_3.10_source.zip'
             if (!(Test-Path $archive)) {
               throw "Archive not found: $archive. Check that the ZIP is committed to the repository root."
             }

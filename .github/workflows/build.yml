@@ -5,7 +5,7 @@ on:
     branches: [main, master]
     tags: ['v*']
     paths:
-      - 'Nexora_Launcher_v4_1.zip'
+      - 'Nexora_Launcher_v4_2.zip'
       - 'MinecraftLauncher/**'
       - '.github/workflows/build.yml'
 permissions:
@@ -22,7 +22,7 @@ jobs:
         shell: pwsh
         run: |
           if (!(Test-Path 'MinecraftLauncher/main.py')) {
-            $archive = 'Nexora_Launcher_v4_1.zip'
+            $archive = 'Nexora_Launcher_v4_2.zip'
             if (!(Test-Path $archive)) {
               throw "Archive not found: $archive. Check that the ZIP is committed to the repository root."
             }
@@ -50,7 +50,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         shell: pwsh
         run: |
-          $tag = if ($env:GITHUB_REF_NAME -eq 'main') { 'v4.1' } else { $env:GITHUB_REF_NAME }
+          $tag = if ($env:GITHUB_REF_NAME -eq 'main') { 'v4.2' } else { $env:GITHUB_REF_NAME }
           gh release view $tag *> $null
           if ($LASTEXITCODE -eq 0) {
             gh release upload $tag "MinecraftLauncher/dist/NexoraLauncher.exe" --clobber

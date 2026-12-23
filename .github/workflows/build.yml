@@ -7,7 +7,6 @@ on:
     paths:
       - 'Nexora_Launcher_v4_2.zip'
       - 'MinecraftLauncher/**'
-      - '.github/workflows/build.yml'
 permissions:
   contents: write
 jobs:
